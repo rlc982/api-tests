@@ -6,15 +6,11 @@ import org.junit.jupiter.api.Test;
 import com.testhing.api.config.Config;
 import com.testhing.api.pojo.RequirementCreateRequest;
 import com.testhing.api.pojo.RequirementResponse;
-import com.testhing.api.pojo.RunnerCreateRequest;
 import com.testhing.api.service.AuthService;
 import com.testhing.api.service.RequirementService;
-import com.testhing.api.service.TestCaseService;
 
-import io.restassured.response.Response;
-
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.DynamicTest.stream;
 
 import java.util.Arrays;
 import java.util.List;
@@ -90,5 +86,28 @@ public class RequirementsListTest {
         assertTrue(allValid);                                       // dacă măcar unul nu se potrivește → allMatch=false → pică
     }
 
+
+    @Test
+    void listRequirements_createdRequirementHasCorrectRiskLevel() {
+        // Arrange — creez un requirement cu riskLevel "high", cod unic
+        String code = "REQ-" + System.nanoTime();
+        RequirementCreateRequest body = RequirementCreateRequest.builder()
+                .code(code).title("api list test requirement")
+                .description("created for the findFirst test").riskLevel("high").build();
+        reqSrv.createRequirement(managerToken, body).then().statusCode(201);
+
+        // Act — listez și deserializez în array de POJO
+        RequirementResponse[] requirements =
+                reqSrv.listRequirements(managerToken).as(RequirementResponse[].class);
+
+        // găsesc EXACT requirement-ul meu (filter → findFirst → Optional → unwrap)
+        RequirementResponse created = Arrays.stream(requirements)
+                .filter(r -> code.equals(r.getCode()))   // păstrez doar cel cu codul meu
+                .findFirst()                              // Optional<RequirementResponse> (primul, dacă există)
+                .orElseThrow();                           // scot valoarea; pică testul clar dacă nu există
+
+        // Assert — verific că riskLevel s-a SALVAT corect (side effect, nu doar „există")
+        assertEquals("high", created.getRiskLevel());
+    }
 
 }
