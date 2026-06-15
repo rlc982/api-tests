@@ -1,0 +1,21 @@
+# Build output
+**/target/
+
+# Allure
+**/allure-results/
+**/allure-report/
+.allure/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+
+# Local-only docs (kept private, not pushed)
+docs/

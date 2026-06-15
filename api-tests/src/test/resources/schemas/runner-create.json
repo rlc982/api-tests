@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",   
+  "required": ["id", "name", "status", "created_at", "token"],
+  "properties": {
+    "id":         { "type": "string" },
+    "name":       { "type": "string" },
+    "status":     { "type": "string" },
+    "created_at": { "type": "string" },
+    "token":      { "type": "string" }
+  }
+}
